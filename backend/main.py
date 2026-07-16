@@ -3,6 +3,7 @@ Track Stock - FastAPI Backend Server
 Integrates data services, agents, and Telegram notifications
 """
 
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from datetime import datetime
@@ -27,11 +28,18 @@ from services.stock_scoring_service import StockScoringService
 from agents.scraper_agent import ScraperAgent
 from agents.analyzer_agent import AnalyzerAgent
 
+
+@asynccontextmanager
+async def lifespan(app):
+    yield
+
+
 # Initialize FastAPI app
 app = FastAPI(
     title="Track Stock API",
     description="AI-powered stock tracking system with Telegram notifications",
     version="0.1.0",
+    lifespan=lifespan,
 )
 
 # CORS configuration
@@ -528,12 +536,6 @@ async def send_telegram_notification(message: str, chat_id: str = None):
             status_code=500,
             detail=f"Failed to send Telegram notification: {str(e)}",
         )
-
-
-@app.on_event("startup")
-async def startup_event():
-    """Initialize on startup"""
-    pass
 
 
 if __name__ == "__main__":
